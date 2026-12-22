@@ -1,0 +1,547 @@
+# MarketPulse — Verified Company, Ticker, Sector & Regulator Registry
+# Rules:
+# - Only verified real-world entities and exchange tickers.
+# - Mark ambiguous short aliases explicitly so context/case checks guard against false positives.
+# - Distinguish official regulators/institutions from publicly traded equities.
+
+sectors:
+  - sector_id: semiconductors
+    sector_name: Semiconductors
+  - sector_id: technology
+    sector_name: Technology & Software
+  - sector_id: banking
+    sector_name: Banking & Financial Services
+  - sector_id: energy
+    sector_name: Energy & Conglomerate
+  - sector_id: consumer
+    sector_name: Consumer & Retail
+  - sector_id: telecom
+    sector_name: Telecommunications
+  - sector_id: automotive
+    sector_name: Automotive
+  - sector_id: healthcare
+    sector_name: Healthcare & Pharma
+  - sector_id: exchanges
+    sector_name: Market Infrastructure & Exchanges
+  - sector_id: aerospace
+    sector_name: Aerospace & Defense
+  - sector_id: regulation
+    sector_name: Central Banks & Regulators
+
+companies:
+  # --- US Public Equities ---
+  - company_id: nvidia
+    canonical_name: "NVIDIA Corporation"
+    entity_type: company
+    sector_id: semiconductors
+    country: US
+    is_public: true
+    tickers:
+      - { exchange: NASDAQ, symbol: NVDA, is_primary: true }
+    aliases:
+      - { alias: "NVIDIA", case_sensitive: false, is_ambiguous: false }
+      - { alias: "Nvidia", case_sensitive: false, is_ambiguous: false }
+      - { alias: "NVIDIA Corporation", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: amd
+    canonical_name: "Advanced Micro Devices, Inc."
+    entity_type: company
+    sector_id: semiconductors
+    country: US
+    is_public: true
+    tickers:
+      - { exchange: NASDAQ, symbol: AMD, is_primary: true }
+    aliases:
+      - { alias: "Advanced Micro Devices", case_sensitive: false, is_ambiguous: false }
+      - { alias: "AMD", case_sensitive: true, is_ambiguous: false }
+
+  - company_id: intel
+    canonical_name: "Intel Corporation"
+    entity_type: company
+    sector_id: semiconductors
+    country: US
+    is_public: true
+    tickers:
+      - { exchange: NASDAQ, symbol: INTC, is_primary: true }
+    aliases:
+      - { alias: "Intel", case_sensitive: true, is_ambiguous: true }
+      - { alias: "Intel Corp", case_sensitive: false, is_ambiguous: false }
+      - { alias: "Intel Corporation", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: broadcom
+    canonical_name: "Broadcom Inc."
+    entity_type: company
+    sector_id: semiconductors
+    country: US
+    is_public: true
+    tickers:
+      - { exchange: NASDAQ, symbol: AVGO, is_primary: true }
+    aliases:
+      - { alias: "Broadcom", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: tsmc
+    canonical_name: "Taiwan Semiconductor Manufacturing Company"
+    entity_type: company
+    sector_id: semiconductors
+    country: TW
+    is_public: true
+    tickers:
+      - { exchange: NYSE, symbol: TSM, is_primary: true }
+    aliases:
+      - { alias: "TSMC", case_sensitive: true, is_ambiguous: false }
+      - { alias: "Taiwan Semiconductor", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: micron
+    canonical_name: "Micron Technology, Inc."
+    entity_type: company
+    sector_id: semiconductors
+    country: US
+    is_public: true
+    tickers:
+      - { exchange: NASDAQ, symbol: MU, is_primary: true }
+    aliases:
+      - { alias: "Micron Technology", case_sensitive: false, is_ambiguous: false }
+      - { alias: "Micron", case_sensitive: true, is_ambiguous: true }
+
+  - company_id: apple
+    canonical_name: "Apple Inc."
+    entity_type: company
+    sector_id: technology
+    country: US
+    is_public: true
+    tickers:
+      - { exchange: NASDAQ, symbol: AAPL, is_primary: true }
+    aliases:
+      - { alias: "Apple Inc", case_sensitive: false, is_ambiguous: false }
+      - { alias: "Apple", case_sensitive: true, is_ambiguous: true }
+
+  - company_id: microsoft
+    canonical_name: "Microsoft Corporation"
+    entity_type: company
+    sector_id: technology
+    country: US
+    is_public: true
+    tickers:
+      - { exchange: NASDAQ, symbol: MSFT, is_primary: true }
+    aliases:
+      - { alias: "Microsoft", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: alphabet
+    canonical_name: "Alphabet Inc."
+    entity_type: company
+    sector_id: technology
+    country: US
+    is_public: true
+    tickers:
+      - { exchange: NASDAQ, symbol: GOOGL, is_primary: true }
+      - { exchange: NASDAQ, symbol: GOOG, is_primary: false }
+    aliases:
+      - { alias: "Alphabet Inc", case_sensitive: false, is_ambiguous: false }
+      - { alias: "Alphabet", case_sensitive: true, is_ambiguous: true }
+      - { alias: "Google", case_sensitive: true, is_ambiguous: false }
+
+  - company_id: amazon
+    canonical_name: "Amazon.com, Inc."
+    entity_type: company
+    sector_id: consumer
+    country: US
+    is_public: true
+    tickers:
+      - { exchange: NASDAQ, symbol: AMZN, is_primary: true }
+    aliases:
+      - { alias: "Amazon", case_sensitive: true, is_ambiguous: false }
+      - { alias: "Amazon.com", case_sensitive: false, is_ambiguous: false }
+      - { alias: "AWS", case_sensitive: true, is_ambiguous: true }
+
+  - company_id: meta
+    canonical_name: "Meta Platforms, Inc."
+    entity_type: company
+    sector_id: technology
+    country: US
+    is_public: true
+    tickers:
+      - { exchange: NASDAQ, symbol: META, is_primary: true }
+    aliases:
+      - { alias: "Meta Platforms", case_sensitive: false, is_ambiguous: false }
+      - { alias: "Facebook", case_sensitive: true, is_ambiguous: false }
+
+  - company_id: tesla
+    canonical_name: "Tesla, Inc."
+    entity_type: company
+    sector_id: automotive
+    country: US
+    is_public: true
+    tickers:
+      - { exchange: NASDAQ, symbol: TSLA, is_primary: true }
+    aliases:
+      - { alias: "Tesla", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: oracle
+    canonical_name: "Oracle Corporation"
+    entity_type: company
+    sector_id: technology
+    country: US
+    is_public: true
+    tickers:
+      - { exchange: NYSE, symbol: ORCL, is_primary: true }
+    aliases:
+      - { alias: "Oracle Corp", case_sensitive: false, is_ambiguous: false }
+      - { alias: "Oracle", case_sensitive: true, is_ambiguous: true }
+
+  - company_id: netflix
+    canonical_name: "Netflix, Inc."
+    entity_type: company
+    sector_id: consumer
+    country: US
+    is_public: true
+    tickers:
+      - { exchange: NASDAQ, symbol: NFLX, is_primary: true }
+    aliases:
+      - { alias: "Netflix", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: jpmorgan
+    canonical_name: "JPMorgan Chase & Co."
+    entity_type: company
+    sector_id: banking
+    country: US
+    is_public: true
+    tickers:
+      - { exchange: NYSE, symbol: JPM, is_primary: true }
+    aliases:
+      - { alias: "JPMorgan", case_sensitive: false, is_ambiguous: false }
+      - { alias: "JPMorgan Chase", case_sensitive: false, is_ambiguous: false }
+      - { alias: "J.P. Morgan", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: goldman_sachs
+    canonical_name: "The Goldman Sachs Group, Inc."
+    entity_type: company
+    sector_id: banking
+    country: US
+    is_public: true
+    tickers:
+      - { exchange: NYSE, symbol: GS, is_primary: true }
+    aliases:
+      - { alias: "Goldman Sachs", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: bank_of_america
+    canonical_name: "Bank of America Corporation"
+    entity_type: company
+    sector_id: banking
+    country: US
+    is_public: true
+    tickers:
+      - { exchange: NYSE, symbol: BAC, is_primary: true }
+    aliases:
+      - { alias: "Bank of America", case_sensitive: false, is_ambiguous: false }
+      - { alias: "BofA", case_sensitive: true, is_ambiguous: false }
+
+  - company_id: morgan_stanley
+    canonical_name: "Morgan Stanley"
+    entity_type: company
+    sector_id: banking
+    country: US
+    is_public: true
+    tickers:
+      - { exchange: NYSE, symbol: MS, is_primary: true }
+    aliases:
+      - { alias: "Morgan Stanley", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: spacex
+    canonical_name: "SpaceX"
+    entity_type: company
+    sector_id: aerospace
+    country: US
+    is_public: false
+    tickers: []
+    aliases:
+      - { alias: "SpaceX", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: openai
+    canonical_name: "OpenAI"
+    entity_type: company
+    sector_id: technology
+    country: US
+    is_public: false
+    tickers: []
+    aliases:
+      - { alias: "OpenAI", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: walmart
+    canonical_name: "Walmart Inc."
+    entity_type: company
+    sector_id: consumer
+    country: US
+    is_public: true
+    tickers:
+      - { exchange: NYSE, symbol: WMT, is_primary: true }
+    aliases:
+      - { alias: "Walmart", case_sensitive: false, is_ambiguous: false }
+
+  # --- Indian Public Equities ---
+  - company_id: reliance
+    canonical_name: "Reliance Industries Limited"
+    entity_type: company
+    sector_id: energy
+    country: IN
+    is_public: true
+    tickers:
+      - { exchange: NSE, symbol: RELIANCE, is_primary: true }
+    aliases:
+      - { alias: "Reliance Industries", case_sensitive: false, is_ambiguous: false }
+      - { alias: "RIL", case_sensitive: true, is_ambiguous: false }
+      - { alias: "Reliance", case_sensitive: true, is_ambiguous: true }
+
+  - company_id: tcs
+    canonical_name: "Tata Consultancy Services Limited"
+    entity_type: company
+    sector_id: technology
+    country: IN
+    is_public: true
+    tickers:
+      - { exchange: NSE, symbol: TCS, is_primary: true }
+    aliases:
+      - { alias: "Tata Consultancy Services", case_sensitive: false, is_ambiguous: false }
+      - { alias: "TCS", case_sensitive: true, is_ambiguous: false }
+
+  - company_id: infosys
+    canonical_name: "Infosys Limited"
+    entity_type: company
+    sector_id: technology
+    country: IN
+    is_public: true
+    tickers:
+      - { exchange: NSE, symbol: INFY, is_primary: true }
+    aliases:
+      - { alias: "Infosys", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: hdfc_bank
+    canonical_name: "HDFC Bank Limited"
+    entity_type: company
+    sector_id: banking
+    country: IN
+    is_public: true
+    tickers:
+      - { exchange: NSE, symbol: HDFCBANK, is_primary: true }
+    aliases:
+      - { alias: "HDFC Bank", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: icici_bank
+    canonical_name: "ICICI Bank Limited"
+    entity_type: company
+    sector_id: banking
+    country: IN
+    is_public: true
+    tickers:
+      - { exchange: NSE, symbol: ICICIBANK, is_primary: true }
+    aliases:
+      - { alias: "ICICI Bank", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: sbi
+    canonical_name: "State Bank of India"
+    entity_type: company
+    sector_id: banking
+    country: IN
+    is_public: true
+    tickers:
+      - { exchange: NSE, symbol: SBIN, is_primary: true }
+    aliases:
+      - { alias: "State Bank of India", case_sensitive: false, is_ambiguous: false }
+      - { alias: "SBI", case_sensitive: true, is_ambiguous: true }
+
+  - company_id: kotak_bank
+    canonical_name: "Kotak Mahindra Bank Limited"
+    entity_type: company
+    sector_id: banking
+    country: IN
+    is_public: true
+    tickers:
+      - { exchange: NSE, symbol: KOTAKBANK, is_primary: true }
+    aliases:
+      - { alias: "Kotak Mahindra Bank", case_sensitive: false, is_ambiguous: false }
+      - { alias: "Kotak Bank", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: axis_bank
+    canonical_name: "Axis Bank Limited"
+    entity_type: company
+    sector_id: banking
+    country: IN
+    is_public: true
+    tickers:
+      - { exchange: NSE, symbol: AXISBANK, is_primary: true }
+    aliases:
+      - { alias: "Axis Bank", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: bharti_airtel
+    canonical_name: "Bharti Airtel Limited"
+    entity_type: company
+    sector_id: telecom
+    country: IN
+    is_public: true
+    tickers:
+      - { exchange: NSE, symbol: BHARTIARTL, is_primary: true }
+    aliases:
+      - { alias: "Bharti Airtel", case_sensitive: false, is_ambiguous: false }
+      - { alias: "Airtel", case_sensitive: true, is_ambiguous: false }
+
+  - company_id: wipro
+    canonical_name: "Wipro Limited"
+    entity_type: company
+    sector_id: technology
+    country: IN
+    is_public: true
+    tickers:
+      - { exchange: NSE, symbol: WIPRO, is_primary: true }
+    aliases:
+      - { alias: "Wipro", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: hcltech
+    canonical_name: "HCL Technologies Limited"
+    entity_type: company
+    sector_id: technology
+    country: IN
+    is_public: true
+    tickers:
+      - { exchange: NSE, symbol: HCLTECH, is_primary: true }
+    aliases:
+      - { alias: "HCL Technologies", case_sensitive: false, is_ambiguous: false }
+      - { alias: "HCLTech", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: larsen_toubro
+    canonical_name: "Larsen & Toubro Limited"
+    entity_type: company
+    sector_id: energy
+    country: IN
+    is_public: true
+    tickers:
+      - { exchange: NSE, symbol: LT, is_primary: true }
+    aliases:
+      - { alias: "Larsen & Toubro", case_sensitive: false, is_ambiguous: false }
+      - { alias: "L&T", case_sensitive: true, is_ambiguous: false }
+
+  - company_id: maruti
+    canonical_name: "Maruti Suzuki India Limited"
+    entity_type: company
+    sector_id: automotive
+    country: IN
+    is_public: true
+    tickers:
+      - { exchange: NSE, symbol: MARUTI, is_primary: true }
+    aliases:
+      - { alias: "Maruti Suzuki", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: bajaj_finance
+    canonical_name: "Bajaj Finance Limited"
+    entity_type: company
+    sector_id: banking
+    country: IN
+    is_public: true
+    tickers:
+      - { exchange: NSE, symbol: BAJFINANCE, is_primary: true }
+    aliases:
+      - { alias: "Bajaj Finance", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: sun_pharma
+    canonical_name: "Sun Pharmaceutical Industries Limited"
+    entity_type: company
+    sector_id: healthcare
+    country: IN
+    is_public: true
+    tickers:
+      - { exchange: NSE, symbol: SUNPHARMA, is_primary: true }
+    aliases:
+      - { alias: "Sun Pharma", case_sensitive: false, is_ambiguous: false }
+      - { alias: "Sun Pharmaceutical", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: adani_enterprises
+    canonical_name: "Adani Enterprises Limited"
+    entity_type: company
+    sector_id: energy
+    country: IN
+    is_public: true
+    tickers:
+      - { exchange: NSE, symbol: ADANIENT, is_primary: true }
+    aliases:
+      - { alias: "Adani Enterprises", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: bse_ltd
+    canonical_name: "BSE Limited"
+    entity_type: company
+    sector_id: exchanges
+    country: IN
+    is_public: true
+    tickers:
+      - { exchange: NSE, symbol: BSE, is_primary: true }
+    aliases:
+      - { alias: "BSE Ltd", case_sensitive: false, is_ambiguous: false }
+      - { alias: "BSE Limited", case_sensitive: false, is_ambiguous: false }
+      - { alias: "Bombay Stock Exchange", case_sensitive: false, is_ambiguous: false }
+
+  # --- Central Banks, Regulators & Market Institutions ---
+  - company_id: rbi
+    canonical_name: "Reserve Bank of India"
+    entity_type: regulator
+    sector_id: regulation
+    country: IN
+    is_public: false
+    tickers: []
+    aliases:
+      - { alias: "Reserve Bank of India", case_sensitive: false, is_ambiguous: false }
+      - { alias: "RBI", case_sensitive: true, is_ambiguous: false }
+
+  - company_id: sebi
+    canonical_name: "Securities and Exchange Board of India"
+    entity_type: regulator
+    sector_id: regulation
+    country: IN
+    is_public: false
+    tickers: []
+    aliases:
+      - { alias: "Securities and Exchange Board of India", case_sensitive: false, is_ambiguous: false }
+      - { alias: "SEBI", case_sensitive: true, is_ambiguous: false }
+      - { alias: "Sebi", case_sensitive: true, is_ambiguous: false }
+
+  - company_id: federal_reserve
+    canonical_name: "Federal Reserve"
+    entity_type: regulator
+    sector_id: regulation
+    country: US
+    is_public: false
+    tickers: []
+    aliases:
+      - { alias: "Federal Reserve", case_sensitive: false, is_ambiguous: false }
+      - { alias: "Fed", case_sensitive: true, is_ambiguous: true }
+      - { alias: "FOMC", case_sensitive: true, is_ambiguous: false }
+      - { alias: "Federal Open Market Committee", case_sensitive: false, is_ambiguous: false }
+
+  - company_id: us_sec
+    canonical_name: "U.S. Securities and Exchange Commission"
+    entity_type: regulator
+    sector_id: regulation
+    country: US
+    is_public: false
+    tickers: []
+    aliases:
+      - { alias: "Securities and Exchange Commission", case_sensitive: false, is_ambiguous: false }
+      - { alias: "SEC", case_sensitive: true, is_ambiguous: false }
+
+  - company_id: nse_india
+    canonical_name: "National Stock Exchange of India"
+    entity_type: institution
+    sector_id: exchanges
+    country: IN
+    is_public: false
+    tickers: []
+    aliases:
+      - { alias: "National Stock Exchange", case_sensitive: false, is_ambiguous: false }
+      - { alias: "NSE", case_sensitive: true, is_ambiguous: false }
+
+  - company_id: sp_global_ratings
+    canonical_name: "S&P Global Ratings"
+    entity_type: institution
+    sector_id: banking
+    country: US
+    is_public: false
+    tickers: []
+    aliases:
+      - { alias: "S&P Global Ratings", case_sensitive: false, is_ambiguous: false }
+      - { alias: "S&P downgrade", case_sensitive: false, is_ambiguous: false }
