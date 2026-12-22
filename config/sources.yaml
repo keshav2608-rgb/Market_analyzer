@@ -1,0 +1,623 @@
+# MarketPulse — Verified Financial News Source Registry
+# Last live HTTP verification: 2026-12-23 (read-only GET check, max 400 bytes / XML parse check)
+# Rules:
+# - Never invent URLs or enable unverified/blocked sources.
+# - Do not bypass paywalls, WAFs, HTTP 403 blocks, or robots.txt restrictions.
+# - Full-text fetching is OFF by default; enable only after explicit ToS + robots.txt review.
+
+defaults:
+  request_timeout_seconds: 15
+  max_retries: 3
+  backoff_base_seconds: 1.5
+  default_rate_limit_rps: 0.5
+  respect_robots_txt: true
+  allow_full_text_fetch: false
+
+sources:
+  # =========================================================================
+  # ENABLED — VERIFIED OFFICIAL & REGULATORY PRIMARY SOURCES
+  # =========================================================================
+  - source_id: fed_press_all
+    source_name: "Federal Reserve — All Press Releases"
+    source_type: official_regulator
+    authority_tier: primary
+    feed_url: "https://www.federalreserve.gov/feeds/press_all.xml"
+    website_url: "https://www.federalreserve.gov/newsevents/pressreleases.htm"
+    region: US
+    language: en
+    category: monetary_policy
+    access_method: rss
+    content_permissions: rss_metadata_and_excerpt
+    allow_full_text_fetch: false
+    default_timezone: "UTC"
+    rate_limit_rps: 0.5
+    authentication_required: false
+    enabled: true
+    verification_status: verified_200_xml
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Primary US central bank source. Sample had 20 items, RFC-2822 GMT pubDate, ~230-char description. robots.txt returned 404 on 2026-12-23; verify terms before enabling full-text fetch."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  - source_id: fed_monetary
+    source_name: "Federal Reserve — Monetary Policy Releases"
+    source_type: official_regulator
+    authority_tier: primary
+    feed_url: "https://www.federalreserve.gov/feeds/press_monetary.xml"
+    website_url: "https://www.federalreserve.gov/monetarypolicy.htm"
+    region: US
+    language: en
+    category: monetary_policy
+    access_method: rss
+    content_permissions: rss_metadata_and_excerpt
+    allow_full_text_fetch: false
+    default_timezone: "UTC"
+    rate_limit_rps: 0.5
+    authentication_required: false
+    enabled: true
+    verification_status: verified_200_xml
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Subset of Federal Reserve releases focused on FOMC/monetary policy. Will overlap with fed_press_all (good real-world dedup test)."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  - source_id: sec_press
+    source_name: "U.S. SEC — Press Releases"
+    source_type: official_regulator
+    authority_tier: primary
+    feed_url: "https://www.sec.gov/news/pressreleases.rss"
+    website_url: "https://www.sec.gov/newsroom/press-releases"
+    region: US
+    language: en
+    category: regulation
+    access_method: rss
+    content_permissions: rss_metadata_and_excerpt
+    allow_full_text_fetch: false
+    default_timezone: "America/New_York"
+    rate_limit_rps: 0.5
+    authentication_required: false
+    requires_descriptive_user_agent: true
+    enabled: true
+    verification_status: verified_200_xml
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Primary US securities regulator. SEC requires a descriptive User-Agent with contact email (set SEC_USER_AGENT env var) and <=10 req/s; we cap at 0.5 req/s. Sample had 25 items, -0500 offset."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  - source_id: rbi_press
+    source_name: "Reserve Bank of India — Press Releases"
+    source_type: official_regulator
+    authority_tier: primary
+    feed_url: "https://www.rbi.org.in/pressreleases_rss.xml"
+    website_url: "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx"
+    region: IN
+    language: en
+    category: monetary_policy
+    access_method: rss
+    content_permissions: rss_metadata_and_excerpt
+    allow_full_text_fetch: false
+    default_timezone: "Asia/Kolkata"
+    rate_limit_rps: 0.3
+    authentication_required: false
+    enabled: true
+    verification_status: verified_200_xml
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Primary Indian central bank source. Sample had 10 items with rich ~1532-char descriptions. pubDate omits timezone offset — assume Asia/Kolkata and record timestamp_tz_source='source_default'. robots.txt returned HTTP 418; keep RSS-only."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  - source_id: sebi_rss
+    source_name: "SEBI — Official RSS Feed"
+    source_type: official_regulator
+    authority_tier: primary
+    feed_url: "https://www.sebi.gov.in/sebirss.xml"
+    website_url: "https://www.sebi.gov.in/"
+    region: IN
+    language: en
+    category: regulation
+    access_method: rss
+    content_permissions: rss_metadata_and_excerpt
+    allow_full_text_fetch: false
+    default_timezone: "Asia/Kolkata"
+    rate_limit_rps: 0.3
+    authentication_required: false
+    enabled: true
+    verification_status: verified_200_xml
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Primary Indian securities regulator. Sample had 30 items. Uses non-RFC-2822 date-only pubDate ('22 Dec, 2026 +0530') — parser must flag timestamp_precision='date_only'. robots.txt returned 200."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  # =========================================================================
+  # ENABLED — VERIFIED FINANCIAL NEWS PUBLISHERS (RSS EXCERPT ONLY)
+  # =========================================================================
+  - source_id: cnbc_top
+    source_name: "CNBC — Top News"
+    source_type: financial_media
+    authority_tier: secondary_reporting
+    feed_url: "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114"
+    website_url: "https://www.cnbc.com/"
+    region: US
+    language: en
+    category: markets_general
+    access_method: rss
+    content_permissions: rss_metadata_and_excerpt
+    allow_full_text_fetch: false
+    default_timezone: "UTC"
+    rate_limit_rps: 0.5
+    authentication_required: false
+    enabled: true
+    verification_status: verified_200_xml
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Verified live XML (30 items, GMT pubDate, ~152-char excerpt). Store RSS excerpt + link only; do not scrape full article text without licensing review."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  - source_id: cnbc_business
+    source_name: "CNBC — Business News"
+    source_type: financial_media
+    authority_tier: secondary_reporting
+    feed_url: "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10001147"
+    website_url: "https://www.cnbc.com/business/"
+    region: US
+    language: en
+    category: business
+    access_method: rss
+    content_permissions: rss_metadata_and_excerpt
+    allow_full_text_fetch: false
+    default_timezone: "UTC"
+    rate_limit_rps: 0.5
+    authentication_required: false
+    enabled: true
+    verification_status: verified_200_xml
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Verified live XML. Overlaps with cnbc_top for cross-feed deduplication."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  - source_id: cnbc_earnings
+    source_name: "CNBC — Earnings"
+    source_type: financial_media
+    authority_tier: secondary_reporting
+    feed_url: "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=15839135"
+    website_url: "https://www.cnbc.com/earnings/"
+    region: US
+    language: en
+    category: earnings
+    access_method: rss
+    content_permissions: rss_metadata_and_excerpt
+    allow_full_text_fetch: false
+    default_timezone: "UTC"
+    rate_limit_rps: 0.5
+    authentication_required: false
+    enabled: true
+    verification_status: verified_200_xml
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Verified live XML focused on corporate earnings reporting."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  - source_id: cnbc_economy
+    source_name: "CNBC — Economy"
+    source_type: financial_media
+    authority_tier: secondary_reporting
+    feed_url: "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258"
+    website_url: "https://www.cnbc.com/economy/"
+    region: US
+    language: en
+    category: macroeconomics
+    access_method: rss
+    content_permissions: rss_metadata_and_excerpt
+    allow_full_text_fetch: false
+    default_timezone: "UTC"
+    rate_limit_rps: 0.5
+    authentication_required: false
+    enabled: true
+    verification_status: verified_200_xml
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Verified live XML focused on macroeconomic news."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  - source_id: marketwatch_top
+    source_name: "MarketWatch — Top Stories (Dow Jones Feed)"
+    source_type: financial_media
+    authority_tier: secondary_reporting
+    feed_url: "https://feeds.content.dowjones.io/public/rss/mw_topstories"
+    website_url: "https://www.marketwatch.com/"
+    region: US
+    language: en
+    category: markets_general
+    access_method: rss
+    content_permissions: rss_metadata_and_excerpt_strict
+    allow_full_text_fetch: false
+    default_timezone: "UTC"
+    rate_limit_rps: 0.5
+    authentication_required: false
+    enabled: true
+    verification_status: verified_200_xml
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Official Dow Jones redirect target for MarketWatch top stories (10 items, ~85-char excerpt). marketwatch.com/robots.txt sets 'User-agent: * / Disallow: /' — NEVER crawl MarketWatch article HTML."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  - source_id: et_top
+    source_name: "The Economic Times — Top Stories"
+    source_type: financial_media
+    authority_tier: secondary_reporting
+    feed_url: "https://economictimes.indiatimes.com/rssfeedstopstories.cms"
+    website_url: "https://economictimes.indiatimes.com/"
+    region: IN
+    language: en
+    category: markets_general
+    access_method: rss
+    content_permissions: rss_metadata_and_excerpt
+    allow_full_text_fetch: false
+    default_timezone: "Asia/Kolkata"
+    rate_limit_rps: 0.5
+    authentication_required: false
+    enabled: true
+    verification_status: verified_200_xml
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Verified live XML from The Economic Times."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  - source_id: et_markets
+    source_name: "The Economic Times — Markets"
+    source_type: financial_media
+    authority_tier: secondary_reporting
+    feed_url: "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms"
+    website_url: "https://economictimes.indiatimes.com/markets"
+    region: IN
+    language: en
+    category: markets_general
+    access_method: rss
+    content_permissions: rss_metadata_and_excerpt
+    allow_full_text_fetch: false
+    default_timezone: "Asia/Kolkata"
+    rate_limit_rps: 0.5
+    authentication_required: false
+    enabled: true
+    verification_status: verified_200_xml
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Verified live XML (50 items, +0530 pubDate, ~280-char excerpt)."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  - source_id: mint_news
+    source_name: "Mint (Livemint) — News"
+    source_type: financial_media
+    authority_tier: secondary_reporting
+    feed_url: "https://www.livemint.com/rss/news"
+    website_url: "https://www.livemint.com/"
+    region: IN
+    language: en
+    category: business
+    access_method: rss
+    content_permissions: rss_metadata_and_excerpt
+    allow_full_text_fetch: false
+    default_timezone: "Asia/Kolkata"
+    rate_limit_rps: 0.5
+    authentication_required: false
+    enabled: true
+    verification_status: verified_200_xml
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Verified live XML."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  - source_id: mint_companies
+    source_name: "Mint (Livemint) — Companies"
+    source_type: financial_media
+    authority_tier: secondary_reporting
+    feed_url: "https://www.livemint.com/rss/companies"
+    website_url: "https://www.livemint.com/companies"
+    region: IN
+    language: en
+    category: corporate
+    access_method: rss
+    content_permissions: rss_metadata_and_excerpt
+    allow_full_text_fetch: false
+    default_timezone: "Asia/Kolkata"
+    rate_limit_rps: 0.5
+    authentication_required: false
+    enabled: true
+    verification_status: verified_200_xml
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Verified live XML focused on Indian corporate news."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  - source_id: mint_markets
+    source_name: "Mint (Livemint) — Markets"
+    source_type: financial_media
+    authority_tier: secondary_reporting
+    feed_url: "https://www.livemint.com/rss/markets"
+    website_url: "https://www.livemint.com/market"
+    region: IN
+    language: en
+    category: markets_general
+    access_method: rss
+    content_permissions: rss_metadata_and_excerpt
+    allow_full_text_fetch: false
+    default_timezone: "Asia/Kolkata"
+    rate_limit_rps: 0.5
+    authentication_required: false
+    enabled: true
+    verification_status: verified_200_xml
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Verified live XML (35 items, +0530 pubDate, ~223-char excerpt)."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  - source_id: hindubl_markets
+    source_name: "The Hindu BusinessLine — Markets"
+    source_type: financial_media
+    authority_tier: secondary_reporting
+    feed_url: "https://www.thehindubusinessline.com/markets/feeder/default.rss"
+    website_url: "https://www.thehindubusinessline.com/markets/"
+    region: IN
+    language: en
+    category: markets_general
+    access_method: rss
+    content_permissions: rss_metadata_and_excerpt
+    allow_full_text_fetch: false
+    default_timezone: "Asia/Kolkata"
+    rate_limit_rps: 0.5
+    authentication_required: false
+    enabled: true
+    verification_status: verified_200_xml
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Verified live XML (60 items, +0530 pubDate, ~115-char excerpt)."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  # =========================================================================
+  # DISABLED — BLOCKED, DEPRECATED, PAYWALLED, OR UNVERIFIED
+  # =========================================================================
+  - source_id: yahoo_finance_rss
+    source_name: "Yahoo Finance — News RSS"
+    source_type: financial_media
+    authority_tier: secondary_reporting
+    feed_url: "https://finance.yahoo.com/news/rssindex"
+    website_url: "https://finance.yahoo.com/"
+    region: US
+    language: en
+    category: markets_general
+    access_method: rss
+    content_permissions: unverified
+    allow_full_text_fetch: false
+    rate_limit_rps: 0.2
+    authentication_required: false
+    enabled: false
+    verification_status: failed_http_404
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Returned HTTP 404 Not Found on 2026-12-23. Needs verified alternative endpoint."
+    last_successful_fetch: null
+    last_failed_fetch: "2026-12-23"
+
+  - source_id: business_standard_top
+    source_name: "Business Standard — Top Stories"
+    source_type: financial_media
+    authority_tier: secondary_reporting
+    feed_url: "https://www.business-standard.com/rss/home_page_top_stories.rss"
+    website_url: "https://www.business-standard.com/"
+    region: IN
+    language: en
+    category: markets_general
+    access_method: rss
+    content_permissions: restricted_access_blocked
+    allow_full_text_fetch: false
+    rate_limit_rps: 0.2
+    authentication_required: false
+    enabled: false
+    verification_status: failed_http_403
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Returned HTTP 403 Forbidden (WAF/bot protection) on 2026-12-23. Do not bypass."
+    last_successful_fetch: null
+    last_failed_fetch: "2026-12-23"
+
+  - source_id: moneycontrol_latest
+    source_name: "Moneycontrol — Latest News"
+    source_type: financial_media
+    authority_tier: secondary_reporting
+    feed_url: "https://www.moneycontrol.com/rss/latestnews.xml"
+    website_url: "https://www.moneycontrol.com/"
+    region: IN
+    language: en
+    category: markets_general
+    access_method: rss
+    content_permissions: restricted_access_blocked
+    allow_full_text_fetch: false
+    rate_limit_rps: 0.2
+    authentication_required: false
+    enabled: false
+    verification_status: failed_http_403
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Returned HTTP 403 Forbidden on 2026-12-23. Do not bypass."
+    last_successful_fetch: null
+    last_failed_fetch: "2026-12-23"
+
+  - source_id: pib_india
+    source_name: "Press Information Bureau (India)"
+    source_type: official_government
+    authority_tier: primary
+    feed_url: "https://www.pib.gov.in/RssMain.aspx?ModId=18&Lang=1&Regid=3&reg=3"
+    website_url: "https://www.pib.gov.in/"
+    region: IN
+    language: en
+    category: government_policy
+    access_method: rss
+    content_permissions: unverified_blocked
+    allow_full_text_fetch: false
+    rate_limit_rps: 0.2
+    authentication_required: false
+    enabled: false
+    verification_status: failed_http_403
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Returned HTTP 403 Forbidden to automated GET on 2026-12-23. Re-check ModId/official RSS directory manually."
+    last_successful_fetch: null
+    last_failed_fetch: "2026-12-23"
+
+  - source_id: financial_express
+    source_name: "The Financial Express"
+    source_type: financial_media
+    authority_tier: secondary_reporting
+    feed_url: "https://www.financialexpress.com/feed/"
+    website_url: "https://www.financialexpress.com/"
+    region: IN
+    language: en
+    category: markets_general
+    access_method: rss
+    content_permissions: unavailable
+    allow_full_text_fetch: false
+    rate_limit_rps: 0.2
+    authentication_required: false
+    enabled: false
+    verification_status: failed_http_410
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Returned HTTP 410 Gone on 2026-12-23. Verify current official section RSS URLs before adding."
+    last_successful_fetch: null
+    last_failed_fetch: "2026-12-23"
+
+  - source_id: ap_business
+    source_name: "Associated Press — Business News"
+    source_type: wire_service
+    authority_tier: secondary_reporting
+    feed_url: "https://feeds.apnews.com/rss/apf-businessnews"
+    website_url: "https://apnews.com/business"
+    region: US
+    language: en
+    category: markets_general
+    access_method: commercial_license
+    content_permissions: licensing_required
+    allow_full_text_fetch: false
+    rate_limit_rps: 0.2
+    authentication_required: true
+    enabled: false
+    verification_status: failed_dns
+    last_verified_date: "2026-12-23"
+    reliability_notes: "DNS lookup failed for feeds.apnews.com. AP wire feeds require commercial licensing."
+    last_successful_fetch: null
+    last_failed_fetch: "2026-12-23"
+
+  - source_id: reuters_news
+    source_name: "Reuters"
+    source_type: wire_service
+    authority_tier: secondary_reporting
+    feed_url: null
+    website_url: "https://www.reuters.com/"
+    region: GLOBAL
+    language: en
+    category: markets_general
+    access_method: commercial_license
+    content_permissions: licensing_required
+    allow_full_text_fetch: false
+    authentication_required: true
+    enabled: false
+    verification_status: no_open_public_rss
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Legacy public feeds retired; requires commercial licensing/API agreement."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  - source_id: bloomberg_news
+    source_name: "Bloomberg"
+    source_type: financial_media
+    authority_tier: secondary_reporting
+    feed_url: null
+    website_url: "https://www.bloomberg.com/"
+    region: GLOBAL
+    language: en
+    category: markets_general
+    access_method: commercial_license
+    content_permissions: paywalled_licensing_required
+    allow_full_text_fetch: false
+    authentication_required: true
+    enabled: false
+    verification_status: paywalled_no_open_rss
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Enterprise/paywalled publisher; do not bypass paywall or scrape."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  - source_id: financial_times
+    source_name: "Financial Times"
+    source_type: financial_media
+    authority_tier: secondary_reporting
+    feed_url: null
+    website_url: "https://www.ft.com/"
+    region: GLOBAL
+    language: en
+    category: markets_general
+    access_method: commercial_license
+    content_permissions: paywalled_licensing_required
+    allow_full_text_fetch: false
+    authentication_required: true
+    enabled: false
+    verification_status: paywalled_subscription_only
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Paywalled; myFT feeds require authenticated subscription. Commercial reuse requires FT license."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  - source_id: wsj_news
+    source_name: "The Wall Street Journal"
+    source_type: financial_media
+    authority_tier: secondary_reporting
+    feed_url: null
+    website_url: "https://www.wsj.com/"
+    region: US
+    language: en
+    category: markets_general
+    access_method: commercial_license
+    content_permissions: paywalled_licensing_required
+    allow_full_text_fetch: false
+    authentication_required: true
+    enabled: false
+    verification_status: paywalled_no_verified_open_rss
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Paywalled Dow Jones publication; commercial license required for text ingestion."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  - source_id: nse_announcements
+    source_name: "NSE India — Corporate Announcements"
+    source_type: stock_exchange
+    authority_tier: primary
+    feed_url: null
+    website_url: "https://www.nseindia.com/"
+    region: IN
+    language: en
+    category: filings_announcements
+    access_method: unverified_official_rss
+    content_permissions: terms_review_required
+    allow_full_text_fetch: false
+    authentication_required: false
+    enabled: false
+    verification_status: pending_url_verification
+    last_verified_date: "2026-12-23"
+    reliability_notes: "NSE enforces strict anti-bot controls and commercial licensing for API/bulk data. Do not scrape; verify official RSS feed URL manually if needed."
+    last_successful_fetch: null
+    last_failed_fetch: null
+
+  - source_id: bse_announcements
+    source_name: "BSE India — Corporate Announcements"
+    source_type: stock_exchange
+    authority_tier: primary
+    feed_url: null
+    website_url: "https://www.bseindia.com/"
+    region: IN
+    language: en
+    category: filings_announcements
+    access_method: unverified_official_rss
+    content_permissions: terms_review_required
+    allow_full_text_fetch: false
+    authentication_required: false
+    enabled: false
+    verification_status: pending_url_verification
+    last_verified_date: "2026-12-23"
+    reliability_notes: "Official RSS hub noted at bseindia.com, exact XML endpoints not yet verified via HTTP. Personal/non-commercial terms apply."
+    last_successful_fetch: null
+    last_failed_fetch: null
